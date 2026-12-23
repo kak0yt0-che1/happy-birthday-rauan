@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>ACCESS: РАУАН</title>
+<meta name="claude:search" content="Открытка на день рождения в виде терминала с ASCII-графикой. Зажми кнопку, реши маленький CTF, защити торт и задуй свечи. Крутящийся пончик и салют из символов.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--g:#4cf08a;--y:#ffc34d;--bg:#050806;--t:#d9e6dc;--m:#6f8575}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t);font:15px/1.6 'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+canvas{display:block}
+pre{font:inherit;line-height:1.15;color:var(--g)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#bg,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#bg{z-index:0;opacity:.16}#fx{z-index:30}
+#snd{position:fixed;right:10px;top:10px;z-index:60;background:var(--bg);color:var(--m);border:1px solid #24402f;padding:4px 8px;font-size:12px}
+#lock{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;background:#050806f2;transition:opacity .5s}
+#lock.off{opacity:0;pointer-events:none}
+#lock pre{font-size:clamp(11px,3.6vw,15px)}
+#scan{background:none;border:1px solid var(--g);color:var(--g);padding:16px 20px;touch-action:none;user-select:none;-webkit-user-select:none;white-space:pre;min-width:260px}
+#term{font-size:13px;color:var(--g);min-height:150px;width:min(330px,100%);white-space:pre-wrap}
+</style>
+<canvas id="bg"></canvas>
+<canvas id="fx"></canvas>
+<button id="snd">звук: вкл</button>
+<div id="lock">
+<pre aria-hidden="true">      .--------.
+     / .------. \
+    / /        \ \
+    | |        | |
+   _| |________| |_
+ .' |_|        |_| '.
+ '._____ ____ _____.'
+ |     .'____'.     |
+ '.__.'.'    '.'.__.'
+ '.__  | 23.12|  __.'
+ |   '.'.____.'.'   |
+ '.____'.____.'____.'</pre>
+  <div>вход только для Рауана</div>
+  <button id="scan">зажми и держи
+[..........]</button>
+  <div id="term"></div>
+</div>
+
+<main>
+<style>
+main{position:relative;z-index:2}
+section{min-height:100vh;min-height:100svh;max-width:560px;margin:0 auto;padding:60px 18px;display:flex;flex-direction:column;justify-content:center}
+h2{font-size:18px;color:var(--g);margin-bottom:18px;font-weight:700}
+h2::before{content:"$ ";color:var(--m)}
+.dim{color:var(--m);font-size:13px}
+.btn{align-self:flex-start;margin-top:22px;background:none;color:var(--g);border:1px solid var(--g);padding:9px 16px}
+.btn:hover,.btn:active{background:var(--g);color:var(--bg)}
+#hero{align-items:center;text-align:center;justify-content:flex-end;padding-bottom:44px}
+#hero .btn{align-self:center}
+#title{width:100%;height:60vh;height:60svh}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+<section id="hero">
+  <h1 class="sr">С днём рождения, Рауан!</h1>
+  <canvas id="title"></canvas>
+  <p>туған күніңмен!</p>
+  <p class="dim">тапни по экрану</p>
+  <button class="btn" data-go="#donut">дальше</button>
+</section>
+
+<style>
+#donut{align-items:center;text-align:center}
+#dn{font-size:clamp(9px,3vw,13px);line-height:1.05;text-align:left;min-height:23em}
+</style>
+<section id="donut">
+  <pre id="dn" aria-label="крутящийся пончик из символов"></pre>
+  <p>торт будет чуть дальше, пока держи пончик.</p>
+  <p class="dim">он крутится, ты отдыхай</p>
+  <button class="btn" data-go="#logs" style="align-self:center">дальше</button>
+</section>
+
+<style>
+.w{border-top:1px dashed #24402f;padding:12px 0}
+.w span{color:var(--y);margin-right:8px}
+</style>
+<section id="logs">
+  <h2>cat wishes.txt</h2>
+  <div class="w">Крч, с днюхой тебя!</div>
+  <div class="w">Желаю карьерного роста на работе, чтоб повышали и зарплату не забывали поднимать.</div>
+  <div class="w">Чтобы атак было поменьше.</div>
+  <div class="w">И чтоб антифрод у вас работал нормально, а то блочит кого не надо 🙂</div>
+  <div class="w">Здоровья тебе, нормального сна и побольше времени на себя.</div>
+  <button class="btn" data-go="#ctf">дальше</button>
+</section>
+
+<style>
+#code{font-size:clamp(14px,4.6vw,20px);color:var(--y);margin:8px 0 16px;word-spacing:.3em}
+#tbl{font-size:12px;color:var(--m);margin-bottom:16px}
+#f{display:flex;gap:8px;align-items:center;color:var(--g)}
+#ans{flex:1;min-width:0;background:none;border:0;border-bottom:1px solid var(--g);color:var(--t);font:inherit;font-size:16px;padding:6px 0;outline:0}
+#res{min-height:4em;margin-top:14px;white-space:pre-wrap}
+</style>
+<section id="ctf">
+  <h2>./ctf --level=easy</h2>
+  <p>и ещё одно желаю. попробуй расшифровать.</p>
+  <p id="code">01000010 01000001 01010001</p>
+  <pre id="tbl">ASCII: 'A'=65  'B'=66  'D'=68
+       'Q'=81  'R'=82  'S'=83</pre>
+  <form id="f"><label for="ans">FLAG:</label><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" style="margin:0">ok</button></form>
+  <p id="res" aria-live="polite"></p>
+  <button class="btn" data-go="#game">дальше</button>
+</section>
+
+<style>
+#arena{position:relative;width:100%;height:430px;border:1px solid #24402f;overflow:hidden;touch-action:manipulation}
+#cake0{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:13px}
+.bug{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:var(--bg);color:var(--y);border:1px solid var(--y);padding:11px 10px;font-size:13px;user-select:none}
+.bug.boom{animation:boom .25s forwards;pointer-events:none}
+@keyframes boom{to{transform:translate(-50%,-50%) scale(1.7);opacity:0}}
+#hud{display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px}
+#over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#050806d9;padding:20px;text-align:center}
+#over .btn{align-self:center}
+.skip{align-self:center;background:none;border:0;color:var(--m);margin-top:12px;text-decoration:underline;font-size:13px}
+</style>
+<section id="game">
+  <h2>defend ./cake</h2>
+  <div id="hud"><span id="sc">отбито 0/15</span><span id="hp">hp [###]</span></div>
+  <div id="arena">
+    <pre id="cake0">  i i i
+ [=====]
+[=======]</pre>
+    <div id="over"><p id="msg">на торт лезет всякая фигня.<br>тапай, пока не долетело.</p><button class="btn" id="start">начать</button></div>
+  </div>
+  <button class="skip" data-go="#wish">я на работе, пропустить</button>
+</section>
+
+<style>
+#wish{align-items:center;text-align:center}
+#cake{font-size:clamp(13px,4.4vw,18px);text-align:left;margin:8px 0 14px;touch-action:none;user-select:none;-webkit-user-select:none}
+.cn{display:inline-block;width:1ch;color:var(--y);text-shadow:0 0 12px var(--y);cursor:pointer;position:relative}
+.cn::after{content:"";position:absolute;inset:-16px -10px}
+.cn.out{color:var(--m);text-shadow:none}
+#letter{display:none;text-align:left;border-left:2px solid var(--g);padding-left:14px;margin-top:10px}
+#letter.in{display:block;animation:up .8s both}
+#letter p{margin-bottom:12px}
+@keyframes up{from{opacity:0;transform:translateY(30px)}}
+#wish .btn{align-self:center}
+</style>
+<section id="wish">
+  <h2 id="wt">загадай и задувай</h2>
+  <pre id="cake"></pre>
+  <p id="wh" class="dim">проведи пальцем по огонькам</p>
+  <div id="letter">
+    <p>Рауан, туған күнің құтты болсын!</p>
+    <p>Аман-сау бол, родные чтоб тоже были здоровы.</p>
+    <p>Пусть всё, что задумал, потихоньку получается. Денег побольше, нервотрёпки поменьше.</p>
+    <p>И отдыхать не забывай, а то всё работа да работа.</p>
+    <p>Кашан уйленесин?!</p>
+  </div>
+  <button class="btn" id="again" style="display:none">ещё салют</button>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],R=Math.random;
+const D=Math.min(devicePixelRatio||1,2),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const bg=$('#bg'),b=bg.getContext('2d'),fx=$('#fx'),f=fx.getContext('2d'),tc=$('#title'),t=tc.getContext('2d');
+let ghost,W,H,TW,TH,drops=[],sparks=[],dots=[],open=false;
+/* sound */
+let ac,mute=false;
+function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}}
+function beep(fr,d=.08,type='sine',v=.08,at=0){if(!ac||mute)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+at;o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}
+function song(){const n=[[392,.3],[392,.15],[440,.45],[392,.45],[523,.45],[494,.9],[392,.3],[392,.15],[440,.45],[392,.45],[587,.45],[523,.9],[392,.3],[392,.15],[784,.45],[659,.45],[523,.45],[494,.45],[440,.9],[698,.3],[698,.15],[659,.45],[523,.45],[587,.45],[523,1.2]];let at=.2;for(const[fr,d]of n){beep(fr,d*1.1,'triangle',.12,at);at+=d}}
+$('#snd').onclick=e=>{audio();mute=!mute;e.target.textContent=mute?'звук: выкл':'звук: вкл';if(ac)mute?ac.suspend():ac.resume()};
+addEventListener('pointerdown',audio);
+/* particle title */
+function buildTitle(){
+  const o=ghost=document.createElement('canvas');o.width=TW;o.height=TH;const x=o.getContext('2d');
+  const lines=['С ДНЁМ','РОЖДЕНИЯ','РАУАН'];x.textAlign='center';x.textBaseline='middle';x.fillStyle='#4cf08a';
+  lines.forEach((s,i)=>{let fs=Math.min(TH/4,i==2?150:100);x.font=`700 ${fs}px 'JetBrains Mono',monospace`;const w=x.measureText(s).width;if(w>TW*.94){fs*=TW*.94/w;x.font=`700 ${fs}px 'JetBrains Mono',monospace`}x.fillStyle=i==2?'#ffc34d':'#4cf08a';x.fillText(s,TW/2,TH*(.26+i*.27))});
+  const im=x.getImageData(0,0,TW,TH).data,step=TW<500?5:7,pts=[];
+  for(let y=0;y<TH;y+=step)for(let i=0;i<TW;i+=step)if(im[(y*TW+i)*4+3]>128)pts.push([i,y]);
+  dots=pts.map(([px,py],k)=>{const d=dots[k]||{x:R()*TW,y:R()*TH,vx:0,vy:0};d.tx=px;d.ty=py;d.c=py>TH*.66?'#ffc34d':'#4cf08a';d.ch='#@&80$%'[R()*7|0];return d});
+}
+function scatter(){for(const d of dots){const a=R()*7,s=4+R()*16;d.vx=Math.cos(a)*s;d.vy=Math.sin(a)*s}}
+function size(){
+  W=innerWidth;H=innerHeight;for(const[c,x]of[[bg,b],[fx,f]]){c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0)}
+  drops=Array.from({length:Math.ceil(W/16)},()=>R()*H/16);
+  const w=Math.round(tc.clientWidth),h=Math.round(tc.clientHeight);if(w!==TW||Math.abs(h-TH)>90){TW=w;TH=h;tc.width=w*D;tc.height=h*D;t.setTransform(D,0,0,D,0,0);buildTitle()}
+}
+/* fireworks */
+function boom(x=R()*W,y=R()*H*.6,n=80){
+  const col=['#4cf08a','#ffc34d','#d9e6dc','#5fd7ff'][R()*4|0];for(let i=0;i<n;i++){const a=R()*7,s=Math.sqrt(R())*7;sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:col,ch:'*+.o@#01'[R()*8|0]})}
+  beep(90+R()*60,.35,'sawtooth',.04);
+}
+const show=n=>{for(let i=0;i<n;i++)setTimeout(()=>boom(),i*260)};
+let last=0,acc=0;
+function loop(now){
+  requestAnimationFrame(loop);acc+=Math.min(now-last,100);last=now;if(acc<16)return;acc%=16.6;
+  b.fillStyle='rgba(5,8,6,.12)';b.fillRect(0,0,W,H);b.fillStyle='#4cf08a';b.font='14px monospace';
+  if(!calm)drops.forEach((y,i)=>{b.fillText('01РАУАНҚҰ<>#$'[R()*13|0],i*16,y*16);drops[i]=y*16>H&&R()>.975?0:y+.6});
+  f.clearRect(0,0,W,H);f.globalCompositeOperation='lighter';
+  sparks=sparks.filter(p=>p.l>0);for(const p of sparks){p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+.07;p.l-=.012;f.globalAlpha=Math.max(p.l,0);f.fillStyle=p.c;f.font='700 15px monospace';f.fillText(p.ch,p.x,p.y)}
+  f.globalAlpha=1;
+  if(open&&tc.getBoundingClientRect().bottom>0){t.clearRect(0,0,TW,TH);t.globalAlpha=.38;t.drawImage(ghost,0,0,TW,TH);t.globalAlpha=1;t.font=`700 ${TW<500?7:10}px monospace`;for(const d of dots){d.vx=(d.vx+(d.tx-d.x)*.018)*.86;d.vy=(d.vy+(d.ty-d.y)*.018)*.86;d.x+=d.vx;d.y+=d.vy;t.fillStyle=d.c;t.fillText(d.ch,d.x-2.5,d.y+2.5)}}
+}
+size();requestAnimationFrame(loop);document.fonts&&document.fonts.load("700 40px 'JetBrains Mono'",'РАУАН').then(()=>{if(TW)buildTitle()});addEventListener('resize',size);
+/* lock */
+const scan=$('#scan');let v=0,hold=null,done=false;
+function press(e){e&&e.preventDefault();if(done||hold)return;audio();hold=setInterval(()=>{v+=2.5;bar();if(v%10==0)beep(300+v*8,.05,'square',.04);if(v>=100){done=true;clearInterval(hold);unlock()}},35)}
+function release(){if(done)return;clearInterval(hold);hold=null;v=0;bar()}
+function bar(){const n=Math.min(10,v/10|0);scan.textContent=(done?'принято':'зажми и держи')+'\n['+'#'.repeat(n)+'.'.repeat(10-n)+']'}
+scan.addEventListener('pointerdown',press);['pointerup','pointercancel','pointerleave'].forEach(n=>scan.addEventListener(n,release));
+scan.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+scan.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')press(e)});scan.addEventListener('keyup',release);scan.oncontextmenu=e=>e.preventDefault();
+document.body.style.overflow='hidden';
+function unlock(){
+  navigator.vibrate&&navigator.vibrate([60,40,120]);done=true;bar();
+  const L=['$ whoami','rauan','$ uptime','ещё на год больше','$ sudo поздравить rauan','[ok] доступ разрешён'];let i=0;
+  const it=setInterval(()=>{$('#term').textContent+=L[i]+'\n';beep(700+i*90,.05,'square',.04);if(++i==L.length){clearInterval(it);setTimeout(()=>{scrollTo({top:0,behavior:'instant'});$('#lock').classList.add('off');document.body.style.overflow='';open=true;scatter();show(9);song();setTimeout(()=>$('#lock').remove(),700)},700)}},430);
+}
+$('#hero').addEventListener('click',e=>{if(e.target.closest('button'))return;boom(e.clientX,e.clientY);if(e.target===tc)scatter()});
+$$('[data-go]').forEach(x=>x.onclick=()=>$(x.dataset.go).scrollIntoView({behavior:'smooth'}));
+/* donut */
+let A1=1,B1=1;const dn=$('#dn');
+function donut(){
+  const w=44,h=22,o=Array(w*h).fill(' '),z=Array(w*h).fill(0),cA=Math.cos(A1),sA=Math.sin(A1),cB=Math.cos(B1),sB=Math.sin(B1);
+  for(let j=0;j<6.28;j+=.09)for(let i=0;i<6.28;i+=.03){
+    const c=Math.sin(i),d=Math.cos(j),e=sA,F=Math.sin(j),g=cA,h2=d+2,D1=1/(c*h2*e+F*g+5),l=Math.cos(i),m=cB,n=sB,q=c*h2*g-F*e;
+    const x=22+24*D1*(l*h2*m-q*n)|0,y=11+12*D1*(l*h2*n+q*m)|0,k=x+w*y,N=8*((F*e-c*d*g)*m-c*d*e-F*g-l*d*n)|0;
+    if(y>=0&&y<h&&x>=0&&x<w&&D1>z[k]){z[k]=D1;o[k]='.,-~:;=!*#$@'[N>0?N:0]}
+  }
+  let out='';for(let k=0;k<w*h;k++)out+=o[k]+(k%w==w-1?'\n':'');dn.textContent=out;
+}
+donut();setInterval(()=>{const r=dn.getBoundingClientRect();if(!open||calm||r.bottom<0||r.top>innerHeight)return;A1+=.07;B1+=.03;donut()},50);
+/* ctf */
+$('#f').onsubmit=e=>{e.preventDefault();const a=$('#ans').value.toLowerCase().replace(/flag|[{}\s]/g,''),r=$('#res');
+  if(a==='baq'||a==='бақ'){r.textContent='дұрыс: BAQ\nбақ тебе, и побольше.';show(5);[523,659,784,1047].forEach((x,i)=>beep(x,.2,'triangle',.1,i*.12))}
+  else{r.textContent='мимо. 66 это B, 65 это A, 81 это Q.';beep(120,.25,'sawtooth',.08)}};
+/* game */
+const A=$('#arena'),TH_=['дедлайн','пробки','понедельник','недосып','стресс','созвон','долги','простуда','нервы','завал'];
+let bugs=[],sc=0,hp=3,run=null,spawn=0;
+function hud(){$('#sc').textContent=`отбито ${sc}/15`;$('#hp').textContent='hp ['+'#'.repeat(hp)+'.'.repeat(3-hp)+']'}
+function end(win){clearInterval(run);run=null;bugs.forEach(q=>q.el.remove());bugs=[];$('#over').style.display='flex';
+  $('#msg').innerHTML=win?'торт цел.<br>красавчик.':'ойбай, торт пробили.<br>давай ещё раз.';
+  $('#start').textContent=win?'к свечам':'ещё раз';$('#start').dataset.win=win?1:'';if(win){show(5);[523,659,784,1047].forEach((x,i)=>beep(x,.2,'triangle',.1,i*.12))}}
+$('#start').onclick=()=>{const s=$('#start');if(s.dataset.win){$('#wish').scrollIntoView({behavior:'smooth'});return}
+  sc=0;hp=3;spawn=0;hud();$('#over').style.display='none';
+  run=setInterval(()=>{const w=A.clientWidth,h=A.clientHeight;
+    if(--spawn<=0){spawn=Math.max(18,32-sc);const el=document.createElement('button');el.className='bug';el.textContent=TH_[R()*TH_.length|0];const q={el,x:80+R()*(w-160),y:-20,v:2+R()+sc*.09};
+      el.onpointerdown=ev=>{ev.preventDefault();if(q.dead||!run)return;q.dead=1;el.classList.add('boom');setTimeout(()=>el.remove(),300);sc++;hud();beep(880+sc*30,.07,'square',.06);if(sc>=15)end(true)};
+      el.onclick=ev=>{if(ev.detail===0)el.onpointerdown(ev)};
+      el.style.left=q.x+'px';el.style.top='-30px';A.appendChild(el);bugs.push(q)}
+    bugs=bugs.filter(q=>!q.dead);
+    for(const q of bugs){q.y+=q.v;q.x+=(w/2-q.x)*.008;q.el.style.left=q.x+'px';q.el.style.top=q.y+'px';if(q.y>h-70){q.dead=1;q.el.remove();hp--;hud();beep(120,.3,'sawtooth',.12);if(hp<=0){end(false);return}}}
+  },33)};
+/* ascii cake */
+const FL='<span class="cn" role="button" tabindex="0" aria-label="свеча">*</span>';
+$('#cake').innerHTML=['      F   F   F   F','      |   |   |   |','    __|___|___|___|__','   {~~~~~~~~~~~~~~~~~}','   |    Р А У А Н    |','  _|_________________|_',' {~~~~~~~~~~~~~~~~~~~~~}',' |                     |',' |_____________________|'].join('\n').replace(/F/g,FL);
+let left=4;
+function blow(c){if(!open||c.classList.contains('out'))return;c.classList.add('out');c.textContent='~';beep(200,.25,'sine',.1);if(--left==0){$('#wt').textContent='отправлено';$('#wh').style.display='none';setTimeout(()=>{$('#letter').classList.add('in');$('#again').style.display='block';show(14);song()},600)}}
+$$('.cn').forEach(c=>{c.onclick=()=>blow(c);c.onpointerenter=()=>blow(c);c.onkeydown=e=>{if(e.key==='Enter')blow(c)}});
+setInterval(()=>$$('.cn:not(.out)').forEach(c=>c.textContent='*^\'"'[R()*4|0]),140);
+$('#cake').addEventListener('pointerdown',e=>{e.target.releasePointerCapture&&e.target.releasePointerCapture(e.pointerId)});
+$('#cake').addEventListener('pointermove',e=>{const c=document.elementFromPoint(e.clientX,e.clientY);c&&c.classList.contains('cn')&&blow(c)});
+$('#again').onclick=()=>show(12);
+</script>
+</body>
+</html>
